@@ -1,29 +1,28 @@
 import React, { useState } from "react";
-import { ShieldAlert, X } from "lucide-react";
+import { Flag, X } from "lucide-react";
 import { apiRequest } from "../api/client";
 
 const REASONS = [
-  "Obscene / NSFW Content",
-  "Harassment / Bullying",
-  "Doxxing / Privacy Violation",
+  "Obscene or NSFW content",
+  "Harassment or bullying",
+  "Privacy violation",
   "Impersonation",
   "Spam",
 ];
 
-export function ReportModal({
-  open,
+/**
+ * Inline report form embedded inside the target card or thread.
+ */
+export function InlineReportPanel({
   target,
   onClose,
   onReported,
 }: {
-  open: boolean;
-  target:
-    | {
-        targetType: "confession" | "lost_found" | "message" | "user";
-        targetId: number;
-        label: string;
-      }
-    | null;
+  target: {
+    targetType: "confession" | "lost_found" | "message" | "user";
+    targetId: number;
+    label: string;
+  };
   onClose: () => void;
   onReported?: (res: { autoShielded: boolean; reportCount: number }) => void;
 }) {
@@ -31,8 +30,6 @@ export function ReportModal({
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!open || !target) return null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,92 +51,61 @@ export function ReportModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <form
-        onSubmit={submit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bento-modal p-6 space-y-5"
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-danger-soft flex items-center justify-center text-danger">
-              <ShieldAlert className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-[15px] text-ink">Safety Report</h3>
-              <p className="font-telemetry text-[11px] text-ink-3 truncate max-w-[240px]">
-                {target.label}
-              </p>
-            </div>
-          </div>
+    <form onSubmit={submit} className="inline-panel p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Flag className="w-4 h-4 text-danger shrink-0" strokeWidth={1.5} />
+          <span className="text-xs font-medium text-ink truncate">Report {target.label}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1 text-ink-3 hover:text-ink transition-colors"
+          aria-label="Close report form"
+        >
+          <X className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {REASONS.map((r) => (
           <button
+            key={r}
             type="button"
-            onClick={onClose}
-            className="cmd-btn cmd-btn-ghost !p-1.5"
-            aria-label="Close report modal"
+            onClick={() => setReason(r)}
+            className={`px-3 py-1.5 rounded-md border text-xs transition-colors ${
+              reason === r
+                ? "border-danger bg-danger-soft text-danger font-medium"
+                : "border-border bg-surface text-ink-2 hover:text-ink"
+            }`}
           >
-            <X className="w-4 h-4" />
+            {r}
           </button>
-        </div>
+        ))}
+      </div>
 
-        <div className="space-y-2">
-          <p className="label-caps">Violation category</p>
-          <div className="space-y-1.5">
-            {REASONS.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setReason(r)}
-                className={`w-full text-left px-3 py-2 rounded-lg border text-xs font-medium transition ${
-                  reason === r
-                    ? "border-danger bg-danger-soft text-danger font-semibold"
-                    : "border-border bg-surface-2 text-ink hover:border-border-strong"
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        </div>
+      <textarea
+        value={details}
+        onChange={(e) => setDetails(e.target.value)}
+        rows={2}
+        placeholder="Notes for moderators"
+        className="cmd-input w-full"
+      />
 
-        <div>
-          <p className="label-caps mb-1.5">Additional context (optional)</p>
-          <textarea
-            value={details}
-            onChange={(e) => setDetails(e.target.value)}
-            rows={2}
-            placeholder="Help moderators review quickly..."
-            className="cmd-input w-full"
-          />
-        </div>
+      <p className="text-xs text-ink-2">
+        Posts with three unique reports are hidden automatically for review.
+      </p>
 
-        <div className="bg-surface-2 border border-border rounded-lg p-3">
-          <p className="font-telemetry text-[11px] text-ink-2 leading-relaxed">
-            <span className="font-bold text-ink">AUTO-SHIELD:</span> Content receiving 3+ unique
-            reports is hidden pending moderator review.
-          </p>
-        </div>
+      {error && <p className="text-xs font-medium text-danger">{error}</p>}
 
-        {error && (
-          <p className="font-telemetry text-xs font-semibold text-danger">{error}</p>
-        )}
-
-        <div className="flex gap-2.5 pt-1">
-          <button type="button" onClick={onClose} className="cmd-btn cmd-btn-ghost flex-1">
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="cmd-btn cmd-btn-danger flex-1"
-          >
-            {submitting ? "Submitting..." : "Submit Report"}
-          </button>
-        </div>
-      </form>
-    </div>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onClose} className="cmd-btn cmd-btn-ghost">
+          Cancel
+        </button>
+        <button type="submit" disabled={submitting} className="cmd-btn cmd-btn-danger">
+          {submitting ? "Submitting" : "Submit report"}
+        </button>
+      </div>
+    </form>
   );
 }

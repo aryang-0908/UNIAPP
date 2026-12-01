@@ -1,55 +1,13 @@
 import React, { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const EASE_PREMIUM = [0.22, 1, 0.36, 1] as const;
-
-export function TextStagger({
-  text,
-  className = "",
-  staggerSec = 0.08,
-  durationSec = 0.5,
-  distance = 10,
-  withBlur = false,
-}: {
-  text: string;
-  className?: string;
-  staggerSec?: number;
-  durationSec?: number;
-  distance?: number;
-  withBlur?: boolean;
-}) {
-  const reduced = useReducedMotion();
-  const words = text.split(" ");
-  return (
-    <span className={`inline-flex flex-wrap items-baseline ${className}`}>
-      {words.map((word, idx) => (
-        <motion.span
-          key={`${idx}-${word}`}
-          className="inline-block mr-[0.22em] last:mr-0"
-          initial={
-            reduced
-              ? { opacity: 1 }
-              : { opacity: 0, y: distance, filter: withBlur ? "blur(8px)" : "blur(0px)" }
-          }
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={
-            reduced
-              ? { duration: 0 }
-              : { duration: durationSec, delay: idx * staggerSec, ease: EASE_PREMIUM }
-          }
-        >
-          {word}
-        </motion.span>
-      ))}
-    </span>
-  );
-}
+const EASE_UNSLOP = [0.22, 1, 0.36, 1] as const;
 
 export function AnimatedEntrance({
   children,
   delay = 0,
-  duration = 0.5,
-  distance = 14,
+  duration = 0.34,
+  distance = 8,
   className = "",
 }: {
   children: React.ReactNode;
@@ -64,58 +22,61 @@ export function AnimatedEntrance({
       className={className}
       initial={reduced ? { opacity: 1 } : { opacity: 0, y: distance }}
       animate={{ opacity: 1, y: 0 }}
-      transition={reduced ? { duration: 0 } : { duration, delay, ease: EASE_PREMIUM }}
+      transition={reduced ? { duration: 0 } : { duration, delay, ease: EASE_UNSLOP }}
     >
       {children}
     </motion.div>
   );
 }
 
-export function Floating3DCard({
+/** Inline accordion drawer in page flow (opacity + scale/height without abrupt jumps). */
+export function InlineDrawer({
+  open,
   children,
-  mode = "settle",
   className = "",
 }: {
+  open: boolean;
   children: React.ReactNode;
-  mode?: "sway" | "settle";
   className?: string;
 }) {
   const reduced = useReducedMotion();
   return (
-    <div className={`perspective-950 ${className}`}>
-      <motion.div
-        className="preserve-3d"
-        initial={
-          reduced
-            ? { rotateX: 0, rotateY: 0 }
-            : mode === "sway"
-              ? { rotateX: 2, rotateY: -1.5 }
-              : { rotateX: 3, rotateY: -2, opacity: 0, scale: 0.98 }
-        }
-        animate={
-          reduced
-            ? { rotateX: 0, rotateY: 0, opacity: 1, scale: 1 }
-            : mode === "sway"
-              ? { rotateX: [2, 1, 2], rotateY: [-1.5, 1.5, -1.5] }
-              : { rotateX: 0.5, rotateY: -0.5, opacity: 1, scale: 1 }
-        }
-        whileHover={reduced ? undefined : { rotateX: 0, rotateY: 0, scale: 1.005, y: -2 }}
-        transition={
-          mode === "sway"
-            ? { duration: 6, ease: "easeInOut", repeat: Infinity }
-            : { type: "spring", stiffness: 140, damping: 20 }
-        }
-      >
-        {children}
-      </motion.div>
-    </div>
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          initial={reduced ? { opacity: 1 } : { opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.18, ease: EASE_UNSLOP }}
+          className={className}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
+}
+
+/** Crisp tabular ASCII capacity/progress meter */
+export function AsciiBar({
+  ratio,
+  width = 10,
+  className = "",
+}: {
+  ratio: number;
+  width?: number;
+  className?: string;
+}) {
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const filled = Math.round(clamped * width);
+  const bar = "█".repeat(filled) + "░".repeat(Math.max(0, width - filled));
+  return <span className={`font-telemetry select-none ${className}`}>[{bar}]</span>;
 }
 
 export function FlipCard3D({
   front,
   back,
-  heightClass = "h-52",
+  heightClass = "h-48",
 }: {
   front: React.ReactNode;
   back: React.ReactNode;
@@ -139,7 +100,7 @@ export function FlipCard3D({
       <motion.div
         className="relative w-full h-full preserve-3d"
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 160, damping: 22 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.36, ease: EASE_UNSLOP }}
       >
         <div className="absolute inset-0 backface-hidden">{front}</div>
         <div className="absolute inset-0 backface-hidden" style={{ transform: "rotateY(180deg)" }}>
@@ -150,7 +111,7 @@ export function FlipCard3D({
   );
 }
 
-export function QRMatrixSvg({ token, size = 112 }: { token: string; size?: number }) {
+export function QRMatrixSvg({ token, size = 96 }: { token: string; size?: number }) {
   const gridSize = 11;
   const cell = size / gridSize;
   const cells: Array<{ x: number; y: number }> = [];
@@ -178,7 +139,7 @@ export function QRMatrixSvg({ token, size = 112 }: { token: string; size?: numbe
     }
   }
   return (
-    <div className="bg-surface p-2.5 rounded-xl inline-block border border-border">
+    <div className="bg-[#fdfbf7] p-2 rounded-lg inline-block border border-[#e5dfd3]">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {cells.map((pt, i) => (
           <rect
@@ -187,9 +148,8 @@ export function QRMatrixSvg({ token, size = 112 }: { token: string; size?: numbe
             y={pt.y}
             width={cell - 0.6}
             height={cell - 0.6}
-            rx={1.5}
-            fill="currentColor"
-            className="text-ink"
+            rx={1}
+            fill="#1f1b16"
           />
         ))}
       </svg>

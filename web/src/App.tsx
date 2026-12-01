@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { apiRequest, getAuthToken, setAuthToken, type UserProfile } from "./api/client";
-import { SidebarNav, type TabKey } from "./components/SidebarNav";
-import { TelemetryDock } from "./components/TelemetryDock";
+import { AsciiBackgroundCanvas } from "./components/AsciiBackgroundCanvas";
+import { MobileBottomNav, MobileTopBar, type TabKey } from "./components/SidebarNav";
 import { LoginPage } from "./pages/LoginPage";
 import { HomePage } from "./pages/HomePage";
 import { CommunityPage } from "./pages/CommunityPage";
@@ -16,6 +17,8 @@ export default function App() {
   const [communitySub, setCommunitySub] = useState("ffcs");
   const [servicesSub, setServicesSub] = useState("lost");
   const [targetChatId, setTargetChatId] = useState<number | null>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!getAuthToken()) {
@@ -28,73 +31,94 @@ export default function App() {
       .finally(() => setBooting(false));
   }, []);
 
-  if (booting) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-canvas">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-ink flex items-center justify-center">
-            <div className="w-3 h-3 rounded-full bg-accent animate-pulse" />
-          </div>
-          <p className="font-telemetry text-[11px] font-semibold text-ink-3 tracking-[0.2em]">
-            INITIALIZING PULSE OS
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <LoginPage
-        onAuthenticated={(token, nextUser) => {
-          setAuthToken(token);
-          setUser(nextUser);
-          setActiveTab("home");
-        }}
-      />
-    );
-  }
+  useEffect(() => {
+    if (!user) return;
+    apiRequest<any>("/dashboard")
+      .then((res) => setUnreadCount(res?.counts?.messages ?? 0))
+      .catch(() => {});
+  }, [user]);
 
   const navigate = (tab: TabKey, sub?: string) => {
     if (tab === "community" && sub) setCommunitySub(sub);
     if (tab === "services" && sub) setServicesSub(sub);
     if (tab !== "services") setTargetChatId(null);
     setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col md:flex-row">
-      <SidebarNav
-        activeTab={activeTab}
-        onSelect={(tab) => navigate(tab)}
-        user={user}
-        onLogout={() => {
-          setAuthToken(null);
-          setUser(null);
-        }}
-      />
+    <div className="min-h-screen w-full bg-canvas relative">
+      <AsciiBackgroundCanvas />
 
-      <div className="flex-1 min-w-0 max-w-[1600px] mx-auto w-full p-4 md:p-8 pb-24 md:pb-10 flex flex-col xl:flex-row gap-6 items-start">
-        <main className="flex-1 min-w-0 w-full">
-          {activeTab === "home" && <HomePage user={user} onNavigate={({ tab, sub }) => navigate(tab, sub)} />}
-          {activeTab === "community" && (
-            <CommunityPage
+      <div className="relative z-10 min-h-screen w-full">
+        {booting ? (
+          <div className="min-h-screen flex items-center justify-center">
+            <p className="font-telemetry text-xs text-ink-2">Loading schedule</p>
+          </div>
+        ) : !user ? (
+          <LoginPage
+            onAuthenticated={(token, nextUser) => {
+              setAuthToken(token);
+              setUser(nextUser);
+              setActiveTab("home");
+            }}
+          />
+        ) : (
+          <div className="max-w-[560px] mx-auto min-h-screen flex flex-col sm:border-x sm:border-border bg-canvas/85">
+            <MobileTopBar
               user={user}
-              initialSub={communitySub}
-              onOpenChat={(chatId) => {
-                setTargetChatId(chatId);
-                setServicesSub("chat");
-                setActiveTab("services");
+              onOpenProfile={() => navigate("profile")}
+              onLogout={() => {
+                setAuthToken(null);
+                setUser(null);
               }}
             />
-          )}
-          {activeTab === "confess" && <ConfessionsPage />}
-          {activeTab === "services" && (
-            <ServicesPage user={user} initialSub={servicesSub} initialChatId={targetChatId} />
-          )}
-          {activeTab === "profile" && <ProfilePage user={user} onUserUpdated={setUser} />}
-        </main>
-        <TelemetryDock user={user} onNavigate={navigate} />
+
+            <main className="flex-1 px-4 py-6">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={reduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 1 } : { opacity: 0, y: -4 }}
+                  transition={
+                    reduced ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
+                  }
+                >
+                  {activeTab === "home" && (
+                    <HomePage user={user} onNavigate={({ tab, sub }) => navigate(tab, sub)} />
+                  )}
+                  {activeTab === "community" && (
+                    <CommunityPage
+                      user={user}
+                      initialSub={communitySub}
+                      onOpenChat={(chatId) => {
+                        setTargetChatId(chatId);
+                        setServicesSub("chat");
+                        setActiveTab("services");
+                      }}
+                    />
+                  )}
+                  {activeTab === "confess" && <ConfessionsPage />}
+                  {activeTab === "services" && (
+                    <ServicesPage
+                      user={user}
+                      initialSub={servicesSub}
+                      initialChatId={targetChatId}
+                    />
+                  )}
+                  {activeTab === "profile" && <ProfilePage user={user} onUserUpdated={setUser} />}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+
+            <MobileBottomNav
+              activeTab={activeTab}
+              onSelect={(tab) => navigate(tab)}
+              unreadBadge={unreadCount}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
