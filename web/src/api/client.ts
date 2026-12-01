@@ -1,12 +1,9 @@
 export const API_BASE = '/api';
-
 export function getWsUrl() {
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/ws`;
 }
-
 let authToken: string | null = localStorage.getItem('pulse_token');
-
 export function setAuthToken(token: string | null) {
   authToken = token;
   if (token) {
@@ -15,11 +12,9 @@ export function setAuthToken(token: string | null) {
     localStorage.removeItem('pulse_token');
   }
 }
-
 export function getAuthToken() {
   return authToken;
 }
-
 export async function apiRequest<T = any>(
   path: string,
   options: { method?: string; body?: any } = {}
@@ -41,7 +36,6 @@ export async function apiRequest<T = any>(
   }
   return data as T;
 }
-
 export interface UserProfile {
   id: number;
   eduEmail: string;
