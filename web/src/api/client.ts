@@ -1,24 +1,19 @@
-import { Platform } from 'react-native';
+export const API_BASE = '/api';
 
-function resolveApiOrigin() {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    const host = window.location.hostname || 'localhost';
-    return `http://${host}:4000`;
-  }
-  if (Platform.OS === 'android') {
-    return 'http://10.0.2.2:4000';
-  }
-  return 'http://localhost:4000';
+export function getWsUrl() {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}/ws`;
 }
 
-export const API_ORIGIN = resolveApiOrigin();
-export const API_BASE = `${API_ORIGIN}/api`;
-export const WS_URL = API_ORIGIN.replace(/^http/, 'ws') + '/ws';
-
-let authToken: string | null = null;
+let authToken: string | null = localStorage.getItem('pulse_token');
 
 export function setAuthToken(token: string | null) {
   authToken = token;
+  if (token) {
+    localStorage.setItem('pulse_token', token);
+  } else {
+    localStorage.removeItem('pulse_token');
+  }
 }
 
 export function getAuthToken() {

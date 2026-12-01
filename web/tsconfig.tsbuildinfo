@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/components/motionprimitives.tsx","./src/components/reportmodal.tsx","./src/components/sidebarnav.tsx","./src/pages/communitypage.tsx","./src/pages/confessionspage.tsx","./src/pages/homepage.tsx","./src/pages/loginpage.tsx","./src/pages/profilepage.tsx","./src/pages/servicespage.tsx"],"version":"5.7.3"}
