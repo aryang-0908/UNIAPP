@@ -38,67 +38,67 @@
   --radius-tag: 6px;
 }
 
-/* ---------- Warm Ramp (Light) — inspired by unslop tokens ---------- */
-:root,
+/* ---------- Swiss Monochrome & Vermilion — Light Ramp ---------- */
 [data-theme="light"] {
-  --canvas: #f7f4ee;
-  --surface: #fdfbf7;
-  --surface-2: #efe9df;
-  --surface-3: #e5dfd3;
-  --border: rgba(31, 27, 22, 0.1);
-  --border-strong: rgba(31, 27, 22, 0.2);
-  --ink: #1f1b16;
-  --ink-2: #4f473e;
-  --ink-3: #6b6257;
-  --accent: #0f766e;
-  --accent-2: #0d5f58;
-  --accent-soft: #e2efec;
-  --accent-fg: #fdfbf7;
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f2f2f3;
+  --surface-3: #e6e6e8;
+  --border: rgba(18, 18, 20, 0.1);
+  --border-strong: rgba(18, 18, 20, 0.22);
+  --ink: #121214;
+  --ink-2: #48484f;
+  --ink-3: #6a6a73;
+  --accent: #c81e1e;
+  --accent-2: #9b1c1c;
+  --accent-soft: #fdeaea;
+  --accent-fg: #ffffff;
   --success: #15803d;
-  --success-soft: #e5f3e9;
+  --success-soft: #e7f5ec;
   --warning: #a16207;
-  --warning-soft: #f8efd9;
+  --warning-soft: #faf0da;
   --danger: #b91c1c;
-  --danger-soft: #f9e3e3;
+  --danger-soft: #fce8e8;
 
-  --hero-bg: #1c1a17;
-  --hero-ink: #f7f4ee;
-  --hero-muted: #c9c1b4;
-  --hero-border: rgba(247, 244, 238, 0.14);
-  --hero-chip: #292520;
-  --hero-accent: #5cd3a2;
+  --hero-bg: #121214;
+  --hero-ink: #fafafa;
+  --hero-muted: #b4b4bc;
+  --hero-border: rgba(250, 250, 250, 0.14);
+  --hero-chip: #202024;
+  --hero-accent: #ff5549;
 
   color-scheme: light;
 }
 
-/* ---------- Warm Ramp (Dark) — inspired by unslop tokens ---------- */
+/* ---------- Swiss Monochrome & Vermilion — Dark Ramp (Default) ---------- */
+:root,
 [data-theme="dark"] {
-  --canvas: #141311;
-  --surface: #1b1917;
-  --surface-2: #24211e;
-  --surface-3: #2e2a26;
-  --border: rgba(239, 233, 222, 0.1);
-  --border-strong: rgba(239, 233, 222, 0.22);
-  --ink: #efe9de;
-  --ink-2: #c2bbb0;
-  --ink-3: #999185;
-  --accent: #4cc38a;
-  --accent-2: #6ad3a0;
-  --accent-soft: #1a2d24;
-  --accent-fg: #12110f;
+  --canvas: #0f0f10;
+  --surface: #161618;
+  --surface-2: #202023;
+  --surface-3: #2a2a2e;
+  --border: rgba(250, 250, 250, 0.1);
+  --border-strong: rgba(250, 250, 250, 0.22);
+  --ink: #ededf0;
+  --ink-2: #b4b4bc;
+  --ink-3: #8c8c96;
+  --accent: #ff5549;
+  --accent-2: #ff7369;
+  --accent-soft: #2e1616;
+  --accent-fg: #110707;
   --success: #4cc38a;
-  --success-soft: #182c22;
+  --success-soft: #13281e;
   --warning: #eab308;
-  --warning-soft: #2c2414;
-  --danger: #e5484d;
-  --danger-soft: #311a1b;
+  --warning-soft: #29220e;
+  --danger: #ff6467;
+  --danger-soft: #311718;
 
-  --hero-bg: #22201c;
-  --hero-ink: #efe9de;
-  --hero-muted: #b8b0a3;
-  --hero-border: rgba(239, 233, 222, 0.14);
-  --hero-chip: #2d2a25;
-  --hero-accent: #4cc38a;
+  --hero-bg: #1e1e21;
+  --hero-ink: #fafafa;
+  --hero-muted: #b4b4bc;
+  --hero-border: rgba(250, 250, 250, 0.14);
+  --hero-chip: #29292e;
+  --hero-accent: #ff5549;
 
   color-scheme: dark;
 }
@@ -130,7 +130,6 @@ body {
   font-weight: 400;
 }
 
-/* Unslop meta label: sentence case, readable muted role */
 .label-meta {
   font-family: var(--font-sans);
   font-size: 12px;
@@ -140,12 +139,13 @@ body {
   color: var(--ink-3);
 }
 
-/* ---------- Surfaces (quiet hairlines, nested radii) ---------- */
+/* ---------- Surfaces ---------- */
 .bento-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bento-card-interactive {
@@ -169,7 +169,7 @@ body {
   border-radius: var(--radius-panel);
 }
 
-/* ---------- Controls (8px radius, 4px rhythm) ---------- */
+/* ---------- Controls ---------- */
 .cmd-input {
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -181,7 +181,8 @@ body {
   line-height: 20px;
   color: var(--ink);
   outline: none;
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cmd-input::placeholder {
@@ -264,12 +265,12 @@ body {
 
 .cmd-btn-danger {
   background-color: var(--danger);
-  color: #fdfbf7;
+  color: #ffffff;
   border-color: var(--danger);
 }
 
 [data-theme="dark"] .cmd-btn-danger {
-  color: #141311;
+  color: #140506;
 }
 
 .tag-chip {

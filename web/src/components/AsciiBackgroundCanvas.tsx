@@ -5,7 +5,7 @@ const GLYPHS = " .·:+|abc123";
 
 /**
  * Calm, performance-safe ASCII glyph wave backdrop inspired by unslop/references/effects.md:
- * - Draws campus glyph sprites once onto an offscreen atlas
+ * - Pre-bakes neutral + Swiss Vermilion glyph atlases once per theme switch
  * - Animates at 8 fps (125ms) with capped DPR <= 2
  * - Pauses automatically when hidden or when prefers-reduced-motion is active
  */
@@ -23,15 +23,14 @@ export function AsciiBackgroundCanvas() {
     const cell = 16;
     const fps = 8;
     const glyphColor =
-      theme === "dark" ? "rgba(239, 233, 222, 0.095)" : "rgba(31, 27, 22, 0.085)";
+      theme === "dark" ? "rgba(237, 237, 240, 0.12)" : "rgba(18, 18, 20, 0.09)";
     const accentColor =
-      theme === "dark" ? "rgba(76, 195, 138, 0.16)" : "rgba(15, 118, 110, 0.13)";
+      theme === "dark" ? "rgba(255, 85, 73, 0.28)" : "rgba(200, 30, 30, 0.2)";
 
     let cols = 0;
     let rows = 0;
     let dpr = 1;
 
-    // Pre-bake base + accent glyph atlases once
     const bakeAtlas = (color: string) => {
       const off = document.createElement("canvas");
       off.width = cell * GLYPHS.length;
@@ -73,18 +72,16 @@ export function AsciiBackgroundCanvas() {
 
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          // Gentle diagonal academic schedule drift wave
           const wave =
             Math.sin(x * 0.14 + y * 0.08 - t) * 0.5 +
             Math.cos(x * 0.07 - y * 0.13 + t * 0.65) * 0.5;
           const norm = (wave + 1) * 0.5;
 
-          if (norm < 0.32) continue;
+          if (norm < 0.3) continue;
 
-          // Subtle sparse highlight on wave peaks
           const pick = Math.min(
             GLYPHS.length - 1,
-            Math.max(1, Math.floor(((norm - 0.32) / 0.68) * (GLYPHS.length - 1)))
+            Math.max(1, Math.floor(((norm - 0.3) / 0.7) * (GLYPHS.length - 1)))
           );
           const atlas = norm > 0.86 ? accentAtlas : baseAtlas;
           ctx.drawImage(atlas, pick * cell, 0, cell, cell, x * cell, y * cell, cell, cell);

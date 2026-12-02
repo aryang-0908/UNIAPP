@@ -83,7 +83,9 @@ export function ConfessionsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="label-meta mb-1">Verified campus feed</p>
+          <p className="font-telemetry text-[11px] text-ink-3 mb-1">
+            ┌─ anonymous · .edu verified ─┐
+          </p>
           <h1 className="font-display text-[32px] leading-[1.1] text-ink">Confessions</h1>
         </div>
         <span className="tag-chip bg-success-soft text-success">

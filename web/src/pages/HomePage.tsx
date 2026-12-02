@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { apiRequest, type UserProfile } from "../api/client";
-import { AnimatedEntrance, AsciiBar, InlineDrawer } from "../components/MotionPrimitives";
+import { AnimatedEntrance, AsciiBar, AsciiPulse, InlineDrawer } from "../components/MotionPrimitives";
 
 function formatCountdown(totalSec: number) {
   const s = Math.max(0, totalSec);
@@ -200,7 +200,10 @@ export function HomePage({
       <AnimatedEntrance distance={6}>
         <div className="bento-hero p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-hero-muted">Next class</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-hero-muted">Next class</span>
+              <AsciiPulse className="text-[11px] text-hero-accent" />
+            </div>
             <span className="font-telemetry text-xs font-medium text-hero-accent bg-hero-chip px-2.5 py-1 rounded-md border border-hero-border">
               {formatCountdown(secondsLeft)}
             </span>
@@ -273,7 +276,7 @@ export function HomePage({
                 </span>
                 <span className="font-normal text-ink truncate flex-1">{slot.course}</span>
                 <span className="font-telemetry text-xs text-ink-3 shrink-0">{slot.venue}</span>
-                <AsciiBar ratio={ratio} width={5} className="text-[11px] text-accent hidden sm:inline" />
+                <AsciiBar ratio={ratio} width={5} className="text-[11px] text-accent" />
                 <span className="font-telemetry text-xs text-success shrink-0">
                   {overlap ? `${overlap.members.length} match` : "Active"}
                 </span>

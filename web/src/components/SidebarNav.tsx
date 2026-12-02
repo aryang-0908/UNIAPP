@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import type { UserProfile } from "../api/client";
+import { AsciiPulse } from "./MotionPrimitives";
 import { useTheme } from "./ThemeProvider";
 
 export type TabKey = "home" | "community" | "confess" | "services" | "profile";
@@ -44,6 +45,7 @@ export function MobileTopBar({
       <div className="flex items-center gap-2 min-w-0">
         <GraduationCap className="w-4 h-4 text-accent shrink-0" strokeWidth={1.5} />
         <span className="text-base font-medium text-ink tracking-tight">Pulse</span>
+        <AsciiPulse className="text-[11px] text-accent ml-1" />
       </div>
 
       <div className="flex items-center gap-2">

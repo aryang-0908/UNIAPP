@@ -277,7 +277,9 @@ export function CommunityPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="label-meta mb-1">Academics and student organizations</p>
+          <p className="font-telemetry text-[11px] text-ink-3 mb-1">
+            ┌─ ffcs · clubs · hackathons ─┐
+          </p>
           <h1 className="font-display text-[32px] leading-[1.1] text-ink">Schedule &amp; events</h1>
         </div>
         {isClubAdmin && sub !== "ffcs" && (
@@ -786,7 +788,9 @@ export function CommunityPage({
                       <div className="bento-hero p-4 flex items-center gap-4">
                         <QRMatrixSvg token={ev.myRegistration.qrToken} size={88} />
                         <div className="flex-1 min-w-0 space-y-1.5">
-                          <p className="text-xs text-hero-muted">Entry ticket</p>
+                          <p className="font-telemetry text-[11px] text-hero-accent">
+                            +-- ENTRY PASS --+
+                          </p>
                           <p className="font-medium text-sm text-hero-ink truncate">{ev.title}</p>
                           <p className="font-telemetry text-xs text-hero-accent">
                             {ev.myRegistration.qrToken}
@@ -958,7 +962,9 @@ export function CommunityPage({
                         <div className="bento-hero p-4 flex items-center gap-4">
                           <QRMatrixSvg token={ev.myRegistration.qrToken} size={88} />
                           <div className="space-y-1 min-w-0">
-                            <p className="text-xs text-hero-muted">Team pass</p>
+                            <p className="font-telemetry text-[11px] text-hero-accent">
+                              +-- TEAM PASS --+
+                            </p>
                             <p className="font-medium text-sm text-hero-ink truncate">{ev.title}</p>
                             <p className="font-telemetry text-xs text-hero-accent">
                               {ev.myRegistration.qrToken}

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { ArrowRight, GraduationCap, Lock, Moon, Sun } from "lucide-react";
 import { apiRequest, type UserProfile } from "../api/client";
-import { AnimatedEntrance } from "../components/MotionPrimitives";
+import { AnimatedEntrance, AsciiPulse } from "../components/MotionPrimitives";
 import { useTheme } from "../components/ThemeProvider";
 
 const DEMO_ROLES: Array<{ key: UserProfile["role"]; label: string; desc: string }> = [
@@ -120,6 +120,12 @@ export function LoginPage({
 
         <AnimatedEntrance distance={6}>
           <div className="bento-hero p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-telemetry text-[11px] text-hero-accent">
+                ┌─ .EDU CAMPUS NETWORK ─┐
+              </span>
+              <AsciiPulse className="text-xs text-hero-accent" />
+            </div>
             <h1 className="font-display text-[36px] leading-[1.06] text-hero-ink">
               Class timetables, club events and campus updates
             </h1>

@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "pulse_theme";
+const STORAGE_KEY = "pulse_theme_v2";
 
 export function getInitialTheme(): Theme {
   try {
@@ -9,10 +9,7 @@ export function getInitialTheme(): Theme {
   } catch {
     /* ignore */
   }
-  if (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
-  return "light";
+  return "dark";
 }
 
 export function applyTheme(theme: Theme) {

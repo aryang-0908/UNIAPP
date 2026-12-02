@@ -296,7 +296,9 @@ export function ServicesPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="label-meta mb-1">Student utilities and messaging</p>
+          <p className="font-telemetry text-[11px] text-ink-3 mb-1">
+            ┌─ lost &amp; found · chat · gym · polls ─┐
+          </p>
           <h1 className="font-display text-[32px] leading-[1.1] text-ink">Campus services</h1>
         </div>
         {sub === "lost" && (
@@ -825,7 +827,9 @@ export function ServicesPage({
               front={
                 <div className="h-full bento-hero p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-hero-muted">Campus gym pass</span>
+                    <span className="font-telemetry text-[11px] text-hero-accent">
+                      +-- GYM PASS --+
+                    </span>
                     <span className="font-telemetry text-xs text-hero-accent">Approved</span>
                   </div>
                   <div>

@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const EASE_UNSLOP = [0.22, 1, 0.36, 1] as const;
+const EASE_STUDIO = [0.22, 1, 0.36, 1] as const;
 
 export function AnimatedEntrance({
   children,
   delay = 0,
-  duration = 0.34,
+  duration = 0.32,
   distance = 8,
   className = "",
 }: {
@@ -22,14 +22,14 @@ export function AnimatedEntrance({
       className={className}
       initial={reduced ? { opacity: 1 } : { opacity: 0, y: distance }}
       animate={{ opacity: 1, y: 0 }}
-      transition={reduced ? { duration: 0 } : { duration, delay, ease: EASE_UNSLOP }}
+      transition={reduced ? { duration: 0 } : { duration, delay, ease: EASE_STUDIO }}
     >
       {children}
     </motion.div>
   );
 }
 
-/** Inline accordion drawer in page flow (opacity + scale/height without abrupt jumps). */
+/** Inline drawer expanded directly in page flow (zero floating overlays). */
 export function InlineDrawer({
   open,
   children,
@@ -47,7 +47,7 @@ export function InlineDrawer({
           initial={reduced ? { opacity: 1 } : { opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
-          transition={reduced ? { duration: 0 } : { duration: 0.18, ease: EASE_UNSLOP }}
+          transition={reduced ? { duration: 0 } : { duration: 0.18, ease: EASE_STUDIO }}
           className={className}
         >
           {children}
@@ -57,7 +57,27 @@ export function InlineDrawer({
   );
 }
 
-/** Crisp tabular ASCII capacity/progress meter */
+const WAVE_FRAMES = ["▁▂▃▄▅▃▂", "▂▃▄▅▆▄▂", "▃▄▆▅▃▂▁", "▂▅▆▄▃▂▃"];
+
+/** Animated ASCII waveform indicator */
+export function AsciiPulse({ className = "" }: { className?: string }) {
+  const reduced = useReducedMotion();
+  const [frame, setFrame] = useState(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const t = setInterval(() => setFrame((f) => (f + 1) % WAVE_FRAMES.length), 360);
+    return () => clearInterval(t);
+  }, [reduced]);
+
+  return (
+    <span aria-hidden="true" className={`font-telemetry tracking-widest select-none ${className}`}>
+      {WAVE_FRAMES[frame]}
+    </span>
+  );
+}
+
+/** Tabular ASCII capacity/progress meter */
 export function AsciiBar({
   ratio,
   width = 10,
@@ -100,7 +120,7 @@ export function FlipCard3D({
       <motion.div
         className="relative w-full h-full preserve-3d"
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={reduced ? { duration: 0 } : { duration: 0.36, ease: EASE_UNSLOP }}
+        transition={reduced ? { duration: 0 } : { duration: 0.36, ease: EASE_STUDIO }}
       >
         <div className="absolute inset-0 backface-hidden">{front}</div>
         <div className="absolute inset-0 backface-hidden" style={{ transform: "rotateY(180deg)" }}>
@@ -139,7 +159,7 @@ export function QRMatrixSvg({ token, size = 96 }: { token: string; size?: number
     }
   }
   return (
-    <div className="bg-[#fdfbf7] p-2 rounded-lg inline-block border border-[#e5dfd3]">
+    <div className="bg-[#ffffff] p-2 rounded-lg inline-block border border-[#e5e5e7]">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {cells.map((pt, i) => (
           <rect
@@ -149,7 +169,7 @@ export function QRMatrixSvg({ token, size = 96 }: { token: string; size?: number
             width={cell - 0.6}
             height={cell - 0.6}
             rx={1}
-            fill="#1f1b16"
+            fill="#121214"
           />
         ))}
       </svg>
